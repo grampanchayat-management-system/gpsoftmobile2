@@ -209,16 +209,34 @@
     attempt = attempt || 0;
     var dks = Object.keys(meta.out); if (!dks.length) return Promise.resolve(0);
     // एका commit मध्ये जास्तीत जास्त ~३०० writes आणि ~५MB (Firestore मर्यादा: ५०० writes, १०MB) — मोठे फोटो/PDF असलेल्या नोंदींसाठी
-    var batch = [], writes = [], sent = {}, heads = [], bytes = 0, i;
+    var batch = [], writes = [], sent = {}, heads = [], bytes = 0, i, pre = [], big = false;
     rlCache = {};
     for (i = 0; i < dks.length && batch.length < COMMIT_MAX; i++) {
       var dk = dks[i], e = meta.out[dk], ws = docWrites(e, dk, force), sz = 0;
       ws.forEach(function (w) { sz += JSON.stringify(w).length; });
       if (batch.length && (writes.length + ws.length > 300 || bytes + sz > 5000000)) break;
+      // एकच नोंद (उदा. वेबसाईट गॅलरीचे २०-३० फोटो) १० MB पेक्षा मोठी असेल तर एका commit मध्ये बसत नाही ("write too big").
+      // अशा वेळी तिचे chunk-documents वेगळ्या छोट्या commits मध्ये आधी पाठवतो आणि मुख्य नोंद (head) सर्वात शेवटी.
+      if (!batch.length && ws.length > 1 && sz > 4500000) {
+        var grp = [], gb = 0;
+        ws.slice(1).forEach(function (w) {
+          var s1 = JSON.stringify(w).length;
+          if (grp.length && gb + s1 > 4500000) { pre.push(grp); grp = []; gb = 0; }
+          grp.push(w); gb += s1;
+        });
+        if (grp.length) pre.push(grp);
+        ws = [ws[0]]; sz = JSON.stringify(ws[0]).length;
+        big = true;
+      }
       batch.push(dk); sent[dk] = e.r; heads.push({ dk: dk, idx: writes.length }); writes = writes.concat(ws); bytes += sz;
+      if (big) break;
     }
     rlCache = null;
-    return fsCall(root() + ':commit', { writes: writes }).then(function (resp) {
+    var chain = Promise.resolve();
+    pre.forEach(function (g, gi) {
+      chain = chain.then(function () { setStatus('wait', 'मोठी नोंद (फोटो) पाठवत आहे… भाग ' + (gi + 1) + '/' + pre.length); return fsCall(root() + ':commit', { writes: g }); });
+    });
+    return chain.then(function () { return fsCall(root() + ':commit', { writes: writes }); }).then(function (resp) {
       var wr = (resp && resp.writeResults) || [];
       heads.forEach(function (h) { if (wr[h.idx] && wr[h.idx].updateTime) meta.rv[h.dk] = wr[h.idx].updateTime; });
       batch.forEach(function (dk) { if (meta.out[dk] && meta.out[dk].r === sent[dk]) delete meta.out[dk]; });
@@ -257,9 +275,16 @@
     var need = [];
     recs.forEach(function (r) { if (r.n > 1) for (var j = 1; j < r.n; j++) need.push(r.name + '.c' + j); });
     if (!need.length) return Promise.resolve();
-    return fsCall(root() + ':batchGet', { documents: need }).then(function (arr) {
-      var got = {};
-      (arr || []).forEach(function (x) { if (x.found) got[x.found.name] = fv((x.found.fields || {}).v) || ''; });
+    var got = {}, pos = 0, STEP = 6;   // एका वेळी ~६ chunk (~४ MB) — मोठ्या फोटो-नोंदीसाठी एकच प्रचंड उत्तर नको
+    function more() {
+      if (pos >= need.length) return Promise.resolve();
+      var grp = need.slice(pos, pos + STEP); pos += STEP;
+      return fsCall(root() + ':batchGet', { documents: grp }).then(function (arr) {
+        (arr || []).forEach(function (x) { if (x.found) got[x.found.name] = fv((x.found.fields || {}).v) || ''; });
+        return more();
+      });
+    }
+    return more().then(function () {
       recs.forEach(function (r) {
         if (r.n > 1) { for (var j = 1; j < r.n; j++) { var p = got[r.name + '.c' + j]; if (p === undefined) { r.broken = true; break; } r.v += p; } }
       });
