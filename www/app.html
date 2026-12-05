@@ -1596,6 +1596,11 @@ try{
     <button class="btn btn-nv" type="button" onclick="regPublish()">📲 नागरिक ॲप सुरू करा</button>
     <span id="reg-msg" style="font-size:12.5px"></span>
   </div>
+  <div class="bgrp" style="margin:6px 0;align-items:center">
+    <label style="font-size:12.5px"><input type="checkbox" id="stats-on" checked disabled onclick="return false" onchange="this.checked=true"> 📊 आकडेवारी (फक्त संख्या व रकमा) तालुका / जिल्हा / राज्य पोर्टलला पाठवणे — <b>अनिवार्य</b></label>
+    <button class="btn btn-out" type="button" onclick="gpStatsPublish(false)">📊 आत्ता पाठवा</button>
+    <span id="stats-msg" style="font-size:12.5px"></span>
+  </div>
   <div class="bgrp" style="margin:6px 0">
     <button class="btn btn-out" type="button" onclick="document.getElementById('dir-file').click()">➕ यादीत नसलेली गावे जोडा (ऐच्छिक — Excel / CSV / JSON)</button>
     <input type="file" id="dir-file" accept=".xlsx,.xls,.csv,.json" style="display:none" onchange="dirImport(this.files[0]);this.value=''">
@@ -1718,6 +1723,11 @@ try{
   <hr class="doc-div" style="margin:18px 0">
   <div class="section-hdr">📢 नोटीस बोर्ड <button class="btn btn-sm btn-sf" onclick="wbAddListItem('notices')">+ नवीन जोडा</button></div>
   <div id="wb-notices-list"></div>
+
+  <hr class="doc-div" style="margin:18px 0">
+  <div class="section-hdr">📜 नागरिकांची सनद <button class="btn btn-sm btn-sf" onclick="wbAddListItem('charter')">+ नवीन जोडा</button> <button class="btn btn-sm btn-out" onclick="wbCharterDefaults()">सामान्य सेवा आपोआप जोडा</button></div>
+  <div class="note-s" style="font-size:12px;color:#666;line-height:1.6;margin:2px 0 6px">नोटीस बोर्ड पानावर "नागरिकांची सनद" तक्ता म्हणून दिसेल: सेवा/दाखला, तो किती दिवसांत मिळेल, संबंधित अधिकारी आणि अटी. "सामान्य सेवा आपोआप जोडा" फक्त सेवांची नावे भरते — कालावधी व अधिकारी तुम्ही स्वतः भरा.</div>
+  <div id="wb-charter-list"></div>
 
   <hr class="doc-div" style="margin:18px 0">
   <div class="section-hdr">⚖️ माहिती अधिकार (RTI) — वेगळं पान "माहिती अधिकार"</div>
@@ -5238,12 +5248,12 @@ function makeN9kHtml(recs,commit){
     // राहत असल्याने पानाबाहेर सांडतही नाही.
     return '<div class="n9k-receipt-box" style="border:1px solid #333;padding:14px 18px;width:48%;height:100%;font-size:12px;display:inline-flex;flex-direction:column;justify-content:space-between;vertical-align:top;box-sizing:border-box;line-height:1.4">'+
     '<div style="display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #333;padding-bottom:6px">'+
-    '<div style="width:104px;flex-shrink:0;text-align:center">'+(qrGh?'<img src="'+qrGh+'" style="width:100px;height:100px;object-fit:contain">':'<div style="width:100px;height:100px"></div>')+'<div style="font-size:7.5px;color:#555">घरपट्टी QR</div></div>'+
+    '<div style="width:104px;flex-shrink:0;text-align:center">'+(qrGh?'<img src="'+qrGh+'" style="width:100px;height:100px;object-fit:contain">':'<div style="width:100px;height:100px"></div>')+'<div style="font-size:8px;line-height:1.25;color:#333">घरपट्टी भरण्यासाठी वरील QR कोड स्कॅन करा</div></div>'+
     '<div style="text-align:center;flex:1">'+
     '<b style="font-size:16px">ग्रामपंचायत '+gpNm+'</b><br>'+
     '<b style="font-size:12px">नमुना ९(क)[नियम ३२(५)पहा]<br>कराची मागणी पावती</b><br>'+
     '<span style="font-size:11px">आर्थिक वर्ष- '+yr+'</span></div>'+
-    '<div style="width:104px;flex-shrink:0;text-align:center">'+(qrPa?'<img src="'+qrPa+'" style="width:100px;height:100px;object-fit:contain">':'<div style="width:100px;height:100px"></div>')+'<div style="font-size:7.5px;color:#555">पाणीपट्टी QR</div></div>'+
+    '<div style="width:104px;flex-shrink:0;text-align:center">'+(qrPa?'<img src="'+qrPa+'" style="width:100px;height:100px;object-fit:contain">':'<div style="width:100px;height:100px"></div>')+'<div style="font-size:8px;line-height:1.25;color:#333">पाणीपट्टी भरण्यासाठी वरील QR कोड स्कॅन करा</div></div>'+
     '</div>'+
     '<div>'+
     '<div style="text-align:right;font-size:11px;margin-bottom:5px">पुस्तक क्र.:- '+bk+'&nbsp;&nbsp;&nbsp;पावती क्र.:- '+localNo+'</div>'+
@@ -7401,7 +7411,7 @@ function crGetName(type,r){
 // एकच नोंद (उदा. मिळकत-नोंद, जन्म-नोंद...) कायम राहते, पण दाखला मात्र गरज पडेल तेव्हा-तेव्हा वेगळा
 // दिला जातो, आणि तोच दाखला परत प्रिंट केला तरी तो एक वेगळा "दिलेला दाखला" म्हणून मोजला गेला पाहिजे —
 // त्यामुळे जन्म/मृत्यू/विवाह/BPL/येणे-बाकी-नाही/निराधार/नमुना-८ हे सगळेच आता प्रिंट-लॉगवरून मोजतो.
-var CR_PRINTLOG_TYPES={n8:true,birth:true,death:true,vivah:true,bpl:true,nodue:true,niradhar:true};
+var CR_PRINTLOG_TYPES={sg:true,n8:true,birth:true,death:true,vivah:true,bpl:true,nodue:true,niradhar:true};
 // जन्म/मृत्यू/विवाह/BPL/येणे-बाकी-नाही/निराधार आता वरच्या बदलामुळे प्रिंट-लॉगवरून मोजले जातील —
 // पण या अपडेटच्या आधी दिलेले दाखले प्रिंट-लॉगमध्ये मुळीच नोंदलेले नाहीत (आधी ते जुन्या पद्धतीने,
 // नोंदीच्याच 'date' वरून मोजले जायचे). त्यामुळे आधीचे सगळे दाखले अहवालातून अचानक गायब होऊ नयेत
@@ -8438,6 +8448,7 @@ function sgGenerate(){
   // ही व्यक्ती पुढच्या वेळी यादीतून निवडता यावी म्हणून जतन (फोटो वगळता)
   try{var p=sgPeople();p[v.name]={f:v.father,a:v.age,o:v.occ,aa:v.aadh,m:v.mob,ad:v.addr,r:v.rel};localStorage.setItem('GP_sgperson',JSON.stringify(p));sgInit();}catch(e){}
   document.getElementById('sg-doc').innerHTML=sgBuildHtml(v,idxs);
+  try{logCertPrint('sg',v.name,'');}catch(e){}
   printDiv('sg-doc',false,false,{fileName:'स्वयंघोषणापत्र-'+v.name.replace(/\s+/g,'-')});
 }
 
@@ -8480,7 +8491,7 @@ function dirPopulate(v){
 var REG_DEFAULT_CODE='GPAPP-ALL';
 var REG_P='gp-registry-ccb70',REG_K='AIzaSyC31V2J-N6UCunB6W5bDTBVOeJBuudVHbQ';
 function dirVCode(){var D=dirGet(),L=((D[gv('s-dir-s')]||{})[gv('s-dir-d')]||{})[gv('s-dir-t')]||[],v=gv('s-dir-v');for(var i=0;i<L.length;i++){if(Array.isArray(L[i])&&L[i][0]===v)return L[i][2]||'';}return '';}
-function dirShowCode(){var el=document.getElementById('dir-vcode');if(el)el.textContent=dirVCode()||'—';}
+function dirShowCode(){var el=document.getElementById('dir-vcode');if(el)el.textContent=dirVCode()||'—';try{gpStatsUiInit();}catch(e){}}
 function regMsg(t,bad){var el=document.getElementById('reg-msg');if(el){el.style.color=bad?'#c62828':'#1a5c2a';el.textContent=t;}}
 function regPublish(){
   var o=appRegObj(),code=String(gv('s-reg-code')||'').trim()||REG_DEFAULT_CODE,vc=dirVCode();
@@ -8500,6 +8511,75 @@ function regPublish(){
     regMsg('❌ नोंदणी झाली नाही ('+x.st+')'+((x.j&&x.j.error&&x.j.error.message)?' — '+x.j.error.message:''),1);
   },function(){regMsg('❌ इंटरनेट चालू आहे का ते तपासा',1);});
 }
+
+// ── 📊 तालुका / जिल्हा / राज्य पोर्टलसाठी फक्त आकडेवारी (नावे/नोंदी/पत्ते कधीच जात नाहीत) ──
+// केंद्रीय नोंदणी (gp-registry) मध्ये stats/<गाव कोड> या एकाच नोंदीत संख्या + रकमा + दाखल्यांची वर्ष/महिनानिहाय संख्या जाते.
+function gpStatsTax(){
+  var K=['gh','ar','dv','pa','pd','fine','notice'],T={};K.forEach(function(k){T[k]={mp:0,mc:0,vp:0,vc:0};});
+  try{syncAllN9FromN8();}catch(e){}
+  var data=n9Visible(loadData('n9'))||{},n10=loadData('n10')||{},by={};
+  Object.keys(n10).forEach(function(k){var x=n10[k];if(x)(by[String(x.ano)]=by[String(x.ano)]||[]).push(x);});
+  Object.keys(data).forEach(function(a){var r=data[a]||{},c=r.curr||{},p=r.prev||{};
+    K.forEach(function(k){T[k].mp+=(+p[k]||0);T[k].mc+=(+c[k]||0);});
+    (by[String(r.ano)]||[]).forEach(function(rec){var vd=rec.vasulDetail||{},vs=rec.vasul||{};
+      ['gh','ar','dv','pa','pd','fine'].forEach(function(k){var d=vd[k];if(d){T[k].vp+=(+d.p||0);T[k].vc+=(+d.c||0);}else T[k].vc+=(+vs[k]||0);});
+      var sdP=0;if(rec.sutDetail){['gh','ar','dv','pa','pd','fine'].forEach(function(k){var q=rec.sutDetail[k];if(q)sdP+=(+q.p||0);});}
+      T.notice.vp+=sdP;T.notice.vc+=(+vs.sut||0)-sdP;});});
+  K.forEach(function(k){['mp','mc','vp','vc'].forEach(function(f){T[k][f]=Math.round(T[k][f]);});});
+  return T;
+}
+function gpStatsWeb(){try{var d=loadWebsiteData()||{},g=d.github||{},u=d.liveUrl||((g.user&&g.repo)?('https://'+String(g.user).toLowerCase()+'.github.io/'+g.repo+'/'):'');return /^https?:\/\//i.test(u)?u:'';}catch(e){return '';}}
+function gpStatsBuild(){
+  var j={v:1,n:{},m:{},c:{},cm:{},col:{}};
+  try{syncAllN9FromN8();}catch(e){}
+  ['n8','n9','n10','n12'].forEach(function(k){var d=loadData(k)||{};if(k==='n9')d=n9Visible(d);else if(k==='n10')d=n10Visible(d);j.n[k]=Object.keys(d).filter(function(x){return d[x];}).length;}); // कर सवलत (० कर) नोंदी नमुना ९/१० मध्ये दिसत नाहीत, म्हणून मोजत नाही
+  try{var sp=computeOutstandingSplit(),dm=computeDemandSplit();
+    j.m={dp:Math.round(dm.prev),dc:Math.round(dm.curr),d:Math.round(dm.total),tp:Math.round(sp.prev),tc:Math.round(sp.curr),t:Math.round(sp.total)};}catch(e){}
+  try{var n10=n10Visible(loadData('n10')),yms={};
+    Object.keys(n10).forEach(function(k){var r=n10[k];if(r&&r.dt&&/^\d{4}-\d{2}/.test(String(r.dt)))yms[String(r.dt).slice(0,7)]=1;});
+    Object.keys(yms).forEach(function(ym){var c=computeCollectionSplit(function(dt){return dt.indexOf(ym)===0;});if(c.total)j.col[ym]=Math.round(c.total);});}catch(e){}
+  try{var all=crCollectAll(CR_REPORT_TYPES.concat([['sg','स्वयंघोषणापत्र']]));
+    all.forEach(function(r){var y=r.y,ym=r.y+'-'+String(r.m).padStart(2,'0');
+      (j.c[y]=j.c[y]||{})[r.type]=((j.c[y]||{})[r.type]||0)+1;
+      (j.cm[ym]=j.cm[ym]||{})[r.type]=((j.cm[ym]||{})[r.type]||0)+1;});}catch(e){}
+  try{j.tx=gpStatsTax();}catch(e){}
+  try{var w=gpStatsWeb();if(w)j.web=w;}catch(e){}
+  return j;
+}
+function gpStatsMsg(t,bad,silent){if(silent)return;var el=document.getElementById('stats-msg');if(el){el.style.color=bad?'#c62828':'#1a5c2a';el.textContent=t;}}
+function gpStatsPublish(silent){
+  var o=appRegObj(),vc=dirVCode(),code=String(gv('s-reg-code')||'').trim()||REG_DEFAULT_CODE;
+  if(!o.s||!o.d||!o.t||!o.v||!vc){gpStatsMsg('⚠️ आधी राज्य, जिल्हा, तालुका व यादीतील गाव निवडा',1,silent);return Promise.resolve(false);}
+  var DOCS='projects/'+REG_P+'/databases/(default)/documents',S=function(x){return {stringValue:String(x==null?'':x)};};
+  var j=JSON.stringify(gpStatsBuild()),jh=String(j.length)+':'+j.split('').reduce(function(h,c){return (h*31+c.charCodeAt(0))|0;},7);
+  var claimed=false;try{claimed=localStorage.getItem('GP_stats_claim_'+vc)==='1';}catch(e){}
+  var stW={update:{name:DOCS+'/stats/'+vc,fields:{s:S(o.s),d:S(o.d),t:S(o.t),v:S(o.v),j:S(j),upd:S(new Date().toISOString())}}};
+  var body={writes:claimed?[stW]:[{update:{name:DOCS+'/claims/'+vc,fields:{code:S(code)}}},stW]}; // पहिल्यांदाच दोन; नंतर फक्त १ लिहिणे (मोफत कोटा वाचवण्यासाठी)
+  gpStatsMsg('⏳ आकडेवारी पाठवत आहे…',0,silent);
+  return fetch('https://firestore.googleapis.com/v1/'+DOCS+':commit?key='+REG_K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+   .then(function(r){return r.json().catch(function(){return {};}).then(function(jj){return {ok:r.ok,st:r.status,j:jj};});})
+   .then(function(x){
+     if(x.ok){try{localStorage.setItem('GP_stats_last',String(Date.now()));localStorage.setItem('GP_stats_claim_'+vc,'1');localStorage.setItem('GP_stats_hash',jh);}catch(e){}gpStatsMsg('✅ आकडेवारी पाठवली ('+fmtMr(today())+') — फक्त संख्या व रकमा गेल्या; नावे/नोंदी नाही',0,silent);return true;}
+     try{localStorage.removeItem('GP_stats_claim_'+vc);}catch(e){}
+     if(x.st===403){gpStatsMsg('❌ नाकारले — केंद्रीय Rules मध्ये stats चा नियम जोडलेला नाही (अ‍ॅडमिनने जोडावा)',1,silent);return false;}
+     gpStatsMsg('❌ पाठवता आली नाही ('+x.st+')',1,silent);return false;
+   },function(){gpStatsMsg('❌ इंटरनेट चालू आहे का ते तपासा',1,silent);return false;});
+}
+function gpStatsGroup(){var o=appRegObj()||{},k=[];try{k=Object.keys((dirGet()||{})[o.s]||{});}catch(e){}var i=k.indexOf(o.d);if(i>=0)return i%3;var d=String(o.d||''),h=0;for(var j=0;j<d.length;j++)h=(h*31+d.charCodeAt(j))%9973;return h%3;} // जिल्हे यादीतल्या क्रमाने ३ गटांत (१२-१२-१२)
+function gpStatsAuto(){
+  try{
+    try{localStorage.removeItem('GP_stats_off');}catch(e){} // आकडेवारी पाठवणे अनिवार्य — बंद करता येत नाही
+    if(!dirVCode())return;
+    var last=+localStorage.getItem('GP_stats_last')||0,age=Date.now()-last;
+    // ३ गट: जिल्ह्यांचे ३ गट केले आहेत; प्रत्येक गटाचा आपला दिवस (दर ३ दिवसांनी). त्यामुळे दिवसाला फक्त सुमारे १/३ ग्रामपंचायती पाठवतात
+    // (केंद्रीय Firebase चा मोफत कोटा वाचतो). आपला दिवस चुकला (सॉफ्टवेअर बंद होतं) तर ४ दिवसांनंतर पुढच्या वेळी उघडल्यावर पाठवते.
+    var day=Math.floor((Date.now()+19800000)/86400000);
+    var mine=(day%3)===gpStatsGroup();
+    if((mine&&age>20*3600*1000)||age>96*3600*1000)gpStatsPublish(true);
+  }catch(e){}
+}
+function gpStatsUiInit(){var c=document.getElementById('stats-on');if(c){c.checked=true;c.disabled=true;}try{localStorage.removeItem('GP_stats_off');}catch(e){}}
+setTimeout(gpStatsAuto,25000);setInterval(gpStatsAuto,3600000);
 function dirChange(){ // वरचे बदलले की खालचे रिकामे
   var cur={'s-dir-s':gv('s-dir-s'),'s-dir-d':gv('s-dir-d'),'s-dir-t':gv('s-dir-t'),'s-dir-v':gv('s-dir-v')};
   var D=dirGet();
@@ -9748,6 +9828,7 @@ function loadWebsiteForm(){
   sv('wb-complaint-token',d.contact&&d.contact.complaintToken||'');
   wbRenderList('schemes',d.schemes||[]);
   wbRenderList('notices',d.notices||[]);
+  wbRenderList('charter',d.charter||[]);
   var rti=d.rti||{};
   sv('wb-rti-officer',rti.officer||'');sv('wb-rti-desig',rti.desig||'');
   sv('wb-rti-phone',rti.phone||'');sv('wb-rti-email',rti.email||'');
@@ -9909,6 +9990,7 @@ function wbRemoveLogo(){
 
 // ── योजना / नोटीस / FAQ — जोडता/काढता येणाऱ्या याद्या ──
 var WB_LIST_FIELDS={
+  charter:[['service','सेवा / दाखल्याचे नाव'],['days','कालावधी (उदा. ७ दिवस)'],['officer','संबंधित अधिकारी'],['conds','अटी / आवश्यक कागदपत्रे']],
   schemes:[['title','योजनेचे नाव'],['desc','तपशील'],['eligibility','पात्रता'],['docs','आवश्यक कागदपत्रे'],['contact','संपर्क'],['link','Online अर्ज लिंक (ऐच्छिक)']],
   notices:[['title','शीर्षक'],['date','दिनांक'],['text','मजकूर'],['type','प्रकार','select',['सामान्य सूचना','मीटिंग नोटीस (ग्रामसभा/बैठक)']]]
 };
@@ -10956,6 +11038,29 @@ function wbOpenPreviewExternal(){
 var WB_PJ_STATUS=['चालू','पूर्ण','प्रस्तावित'];
 var wbPjPhotoData='',wbPjEditIdx=-1;
 function wbPjDate(v){var p=String(v||'').split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:'';}
+function wbEgsBox(d){
+  var url='https://egramswaraj.gov.in/accountCashBookPublic.do';
+  return '<div class="section" style="text-align:center">'
+   +'<a href="'+url+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#003f7f;color:#fff;text-decoration:none;font-weight:bold;padding:12px 26px;border-radius:8px;font-size:17px">💰 जमा-खर्च व अनुदान — eGramSwaraj वर पहा</a>'
+   +'<div style="font-size:13px;color:#555;margin-top:8px;word-break:break-all">'+url+'</div></div>';
+}
+function wbCharterHtml(d){
+  var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+  var L=(d.charter||[]).filter(function(r){return r&&(r.service||'').trim();});
+  var th='border:1px solid #d6dde8;padding:9px 11px;text-align:left;background:#e8f0fb;color:#003f7f',td='border:1px solid #d6dde8;padding:9px 11px;vertical-align:top';
+  var body=L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15.5px"><thead><tr><th style="'+th+'">अ.क्र.</th><th style="'+th+'">सेवा / दाखला</th><th style="'+th+'">कालावधी</th><th style="'+th+'">संबंधित अधिकारी</th><th style="'+th+'">अटी / आवश्यक कागदपत्रे</th></tr></thead><tbody>'
+    +L.map(function(r,i){return '<tr><td style="'+td+'">'+(i+1)+'</td><td style="'+td+';font-weight:bold">'+esc(r.service)+'</td><td style="'+td+'">'+esc(r.days)+'</td><td style="'+td+'">'+esc(r.officer)+'</td><td style="'+td+'">'+esc(r.conds)+'</td></tr>';}).join('')
+    +'</tbody></table></div>'
+    :'<p style="color:#777;font-style:italic;margin:6px 0">माहिती लवकरच उपलब्ध होईल.</p>';
+  return '<div class="section"><h2>📜 नागरिकांची सनद</h2>'
+   +'<p style="font-size:15.5px;line-height:1.7;margin:4px 0 12px">ग्रामपंचायत नागरिकांना कोणत्या सेवा, किती दिवसांत आणि कोणत्या अटींवर देणार आहे, याची अधिकृत हमी व माहिती.</p>'+body+'</div>';
+}
+function wbCharterDefaults(){
+  var d=loadWebsiteData();if(!d.charter)d.charter=[];
+  var have={};d.charter.forEach(function(r){have[(r.service||'').trim()]=1;});
+  ['जन्म दाखला','मृत्यू दाखला','विवाह नोंदणी दाखला','रहिवासी दाखला','नमुना ८ उतारा','येणे बाकी नाही (ना-थकबाकी) दाखला','दारिद्र्य रेषेखालील (BPL) दाखला','निराधार दाखला','स्वयंघोषणापत्र'].forEach(function(n){if(!have[n])d.charter.push({service:n});});
+  saveWebsiteData(d);wbRenderList('charter',d.charter);
+}
 function wbProjectsHtml(list){
   var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
   var secs=[['पूर्ण','पूर्ण प्रकल्प','pj-done'],['चालू','सुरू असलेले प्रकल्प','pj-run'],['प्रस्तावित','प्रस्तावित / आगामी प्रकल्प','pj-plan']];
@@ -11196,6 +11301,7 @@ function wbBuildPages(){
   pages['contact.html']=pages['contact.html'].replace('<!--WB_EMERG_GP-->',
     phoneDial?'        <div class="em-row"><span>ग्रामपंचायत कार्यालय</span><a href="tel:'+esc(phoneDial)+'">'+esc(phone)+'</a></div>':'');
   pages['projects.html']=pages['projects.html'].replace('<!--WB_PROJECTS-->',wbProjectsHtml(d.projects||[]));
+  pages['notices.html']=pages['notices.html'].replace('<!--WB_EGS-->',function(){return wbEgsBox(d);}).replace('<!--WB_CHARTER-->',function(){return wbCharterHtml(d);});
 
   // सोशल मीडिया — "संपर्क" टॅबमध्ये मॅन्युअली पेस्ट केलेल्या लिंकच दाखवतो (जुन्या हार्डकोड केलेल्या
   // लिंक टेम्प्लेटमधून पूर्णपणे काढून टाकल्या आहेत). ज्या प्लॅटफॉर्मची लिंक भरलेली नाही, ते बटणच दाखवत नाही;
