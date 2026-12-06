@@ -442,7 +442,7 @@ try{
   <div class="card">
     <div class="card-title">
       <span>🔝 सर्वात जास्त थकबाकी असलेल्या मिळकती</span>
-      <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:#999;font-weight:400">क्लिक करून थेट नोंदीवर जा</span><button class="btn btn-nv btn-sm" id="dash-due-all-btn" type="button" onclick="dashToggleDueAll()" style="display:none">सर्व पहा</button></span>
+      <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:#999;font-weight:400">क्लिक करून थेट नोंदीवर जा</span><button class="btn btn-out btn-sm" type="button" onclick="dashDuePdf()" title="सर्व थकबाकी मिळकती — PDF / Print">📄 PDF</button><button class="btn btn-gn btn-sm" type="button" onclick="dashDueExcel()" title="सर्व थकबाकी मिळकती — Excel">📥 Excel</button><button class="btn btn-nv btn-sm" id="dash-due-all-btn" type="button" onclick="dashToggleDueAll()" style="display:none">सर्व पहा</button></span>
     </div>
     <div id="dash-top-due" style="font-size:12.5px"></div>
   </div>
@@ -460,7 +460,8 @@ try{
     📋 नमुना ८ — कर आकारणी नोंदवही (नियम ३२(१))
     <button class="btn btn-nv btn-sm" onclick="showPg('n8-list-pg')">📋 यादी पहा</button>
     <button class="btn btn-sf btn-sm" onclick="n8mobOpen()">📱 मोबाईल नंबर जोडा</button>
-    <button class="btn btn-gn btn-sm" onclick="document.getElementById('n8-excel-inp').click()">📥 Excel वरून Import (नमुना ८ + नमुना ९ मागील)</button><button class="btn btn-out btn-sm" onclick="n8TplDownload()">📄 नमुना ८ Excel</button>
+    <button class="btn btn-sf btn-sm" onclick="n8paniOpen()">💧 पाणीपट्टी प्रकार बदला</button>
+    <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;border:1.5px dashed #2e7d32;background:#f1f8f2;border-radius:8px;padding:4px 8px;margin:2px 6px"><span style="font-size:11px;font-weight:700;color:#1b5e20">📂 Excel आयात</span><button class="btn btn-gn btn-sm" onclick="document.getElementById('n8-excel-inp').click()">📥 Excel वरून Import (नमुना ८ + नमुना ९ मागील)</button><button class="btn btn-out btn-sm" onclick="n8TplDownload()">📄 नमुना ८ Excel</button></span>
     <input type="file" id="n8-excel-inp" accept=".xlsx,.xls" style="display:none" onchange="if(this.files[0])importN8FromExcel(this.files[0]);this.value='';">
   </div>
   <div class="tabs">
@@ -588,6 +589,33 @@ try{
 </div>
 </div>
 
+<!-- NAMUNA 8 — पाणीपट्टी प्रकार बदला -->
+<div class="pg" id="pg-n8pani">
+<div class="card">
+  <div class="card-title">💧 नमुना ८ — पाणीपट्टी प्रकार बदला
+    <button class="btn btn-nv btn-sm" onclick="showPg('n8')">◀ नमुना ८ कडे परत</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0">
+    <input id="n8pani-search" placeholder="🔍 नाव / भोगवटादार / अ.क्र. / मिळकत क्र. शोधा…" autocomplete="off" oninput="n8paniRender()" style="flex:1 1 220px;min-width:180px;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;box-sizing:border-box">
+    <select id="n8pani-type" onchange="n8paniRender()" style="padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px">
+      <option value="">सर्व प्रकार</option><option value="none">वापर नाही</option><option value="normal">सामान्य</option><option value="special-res">विशेष घरगुती</option><option value="special-nonres">विशेष बिगर घरगुती</option>
+    </select>
+    <span id="n8pani-cnt" style="font-size:12.5px;color:#555"></span>
+  </div>
+  <div style="font-size:12.5px;color:#555;margin:6px 0">फक्त <b>पाणीपट्टी प्रकार</b> बदलता येतो. <b>"जतन करा"</b> दाबल्यावर बदललेल्या मिळकतींची नमुना ८ मधील पाणीपट्टी रक्कम (Masters मधील दरानुसार) आणि नमुना ९ ची चालू पाणीपट्टी आपोआप बदलते; मागील बाकी बदलत नाही.</div>
+  <div class="tbl-wrap">
+    <table class="dtbl" id="n8pani-tbl">
+      <thead><tr><th style="width:70px">अ.क्र.</th><th style="width:110px">मिळकत नंबर</th><th>मालमत्ता धारकाचे नाव</th><th>भोगवटादाराचे नाव</th><th style="width:260px">पाणीपट्टी प्रकार</th></tr></thead>
+      <tbody id="n8pani-body"><tr><td colspan="5" style="text-align:center;color:#9E9E9E;padding:14px">नोंदी नाहीत</td></tr></tbody>
+    </table>
+  </div>
+  <div class="bgrp" style="margin-top:10px;position:sticky;bottom:0;background:rgba(255,255,255,.96);padding:8px 0;z-index:5">
+    <button class="btn btn-gn" onclick="n8paniSave()">💾 जतन करा</button>
+    <span id="n8pani-msg" style="font-size:12.5px;margin-left:10px"></span>
+  </div>
+</div>
+</div>
+
 <!-- NAMUNA 8 — MOBILE NUMBER PAGE -->
 <div class="pg" id="pg-n8mob">
 <div class="card">
@@ -598,14 +626,14 @@ try{
     <div class="tab active" id="n8mob-tab-pending" onclick="n8mobTab('pending')">⏳ Pending (<span id="n8mob-cnt-pending">0</span>)</div>
     <div class="tab" id="n8mob-tab-complete" onclick="n8mobTab('complete')">✅ Complete (<span id="n8mob-cnt-complete">0</span>)</div>
     <div style="position:relative;margin-left:auto;flex:0 1 260px;min-width:180px">
-      <input id="n8mob-search" placeholder="🔍 नाव / अ.क्र. / मिळकत क्र. शोधा…" autocomplete="off" oninput="n8mobRender()" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;box-sizing:border-box">
+      <input id="n8mob-search" placeholder="🔍 नाव / भोगवटादार / अ.क्र. / मिळकत क्र. शोधा…" autocomplete="off" oninput="n8mobRender()" style="width:100%;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;box-sizing:border-box">
     </div>
   </div>
   <div id="n8mob-help" style="font-size:12.5px;color:#555;margin:8px 0">फक्त <b>मोबाईल नंबर</b> भरता/बदलता येतो — बाकी माहिती बदलता येत नाही. नंबर भरून <b>"जतन करा"</b> दाबल्यावर ज्यांचा नंबर भरला ते <b>Complete</b> मध्ये जातात; ज्यांचा भरायचा राहिला ते <b>Pending</b> मध्ये राहतात.</div>
   <div class="tbl-wrap">
     <table class="dtbl" id="n8mob-tbl">
-      <thead><tr><th style="width:70px">अ.क्र.</th><th style="width:110px">मिळकत नंबर</th><th>नाव</th><th style="width:230px">मोबाईल नंबर</th></tr></thead>
-      <tbody id="n8mob-body"><tr><td colspan="4" style="text-align:center;color:#9E9E9E;padding:14px">नोंदी नाहीत</td></tr></tbody>
+      <thead><tr><th style="width:70px">अ.क्र.</th><th style="width:110px">मिळकत नंबर</th><th>नाव</th><th>भोगवटादाराचे नाव</th><th style="width:230px">मोबाईल नंबर</th></tr></thead>
+      <tbody id="n8mob-body"><tr><td colspan="5" style="text-align:center;color:#9E9E9E;padding:14px">नोंदी नाहीत</td></tr></tbody>
     </table>
   </div>
   <div class="bgrp" style="margin-top:10px;position:sticky;bottom:0;background:rgba(255,255,255,.96);padding:8px 0;z-index:5">
@@ -638,10 +666,7 @@ try{
 <div class="card">
   <div class="card-title">📄 नमुना ९ — कर मागणी नोंदवही
     <button class="btn btn-nv btn-sm" onclick="showN9Register()">🖨️ नमुना ९ Register</button>
-    <button class="btn btn-out btn-sm" onclick="n9TplDownload()">📄 नमुना ९ Excel (रिकामी)</button>
-    <button class="btn btn-sf btn-sm" onclick="n9TemplateDownload()">📤 नमुना ९ Excel Download</button>
-    <button class="btn btn-gn btn-sm" onclick="document.getElementById('n9-excel-inp').click()">📥 नमुना ९ Excel Import</button>
-    <input type="file" id="n9-excel-inp" accept=".xlsx,.xls" style="display:none" onchange="if(this.files[0])importN9FromExcel(this.files[0]);this.value='';">
+    <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;border:1.5px dashed #2e7d32;background:#f1f8f2;border-radius:8px;padding:4px 8px;margin:2px 6px"><span style="font-size:11px;font-weight:700;color:#1b5e20">📂 Excel आयात / डाउनलोड</span><button class="btn btn-sf btn-sm" onclick="n9TemplateDownload()">📤 नमुना ९ Excel Download</button><button class="btn btn-gn btn-sm" onclick="document.getElementById('n9-excel-inp').click()">📥 नमुना ९ Excel Import</button><input type="file" id="n9-excel-inp" accept=".xlsx,.xls" style="display:none" onchange="if(this.files[0])importN9FromExcel(this.files[0]);this.value='';"></span>
     <button class="btn btn-sm" style="background:#8a3d00;color:#fff;margin-left:6px" onclick="rolloverToNextYear()">🔄 पुढील वर्षासाठी नमुना ९ तयार करा</button>
   </div>
   <div class="tabs">
@@ -701,7 +726,7 @@ try{
 
   <div id="n9k-pre" style="display:none">
     <div class="fgrid" style="margin-bottom:10px">
-      <div class="fg"><label>अ.क्र. (रिकामे = सर्व)</label><input id="n9k-filter-ano" placeholder="1 किंवा रिकामे"></div>
+      <div class="fg"><label>अ.क्र. पासून (दोन्ही रिकामे = सर्व)</label><input id="n9k-filter-ano" placeholder="उदा. 1" style="max-width:110px"></div><div class="fg"><label>अ.क्र. पर्यंत (एकच भरल्यास फक्त तोच)</label><input id="n9k-filter-ano2" placeholder="उदा. 50" style="max-width:110px"></div>
       <button class="btn btn-sf" style="margin-top:20px" onclick="genN9kPrint()">🧾 नमुना ९क Generate</button>
       <button class="btn btn-nv" style="margin-top:20px" onclick="hideN9kWaList();printDiv('n9k-doc',true)">🖨️ Print / PDF (A4 Landscape)</button>
       <button class="btn btn-sf" style="margin-top:20px" onclick="showN9kWhatsAppList()">📱 पावती WhatsApp वर पाठवा</button>
@@ -713,6 +738,8 @@ try{
           <th style="padding:6px;border:1px solid #ddd">अ.क्र.</th>
           <th style="padding:6px;border:1px solid #ddd">मिळकत क्रमांक</th>
           <th style="padding:6px;border:1px solid #ddd">नाव</th>
+          <th style="padding:6px;border:1px solid #ddd">भोगवटादाराचे नाव</th>
+          <th style="padding:6px;border:1px solid #ddd">मोबाईल नंबर</th>
           <th style="padding:6px;border:1px solid #ddd">रक्कम</th>
           <th style="padding:6px;border:1px solid #ddd">WhatsApp</th>
           <th style="padding:6px;border:1px solid #ddd">पाठवलेली तारीख / वेळ</th>
@@ -893,8 +920,8 @@ try{
     <div style="margin-bottom:8px"><input type="text" placeholder="🔍 नाव टाकून शोधा…" oninput="liveSearchList('n10-list-tbl',this.value)" style="width:100%;max-width:320px;padding:8px 12px;border:1px solid #ccc;border-radius:6px;font-size:13px;box-sizing:border-box"></div>
     <div class="tbl-wrap">
       <table class="dtbl">
-        <thead><tr><th>अ.क्र.</th><th>नाव</th><th>एकूण मागणी</th><th>एकूण वसूल</th><th>बाकी</th><th>दिनांक</th><th>कृती</th></tr></thead>
-        <tbody id="n10-list-tbl"><tr><td colspan="7" style="text-align:center;color:#9E9E9E;padding:14px">नोंदी नाहीत</td></tr></tbody>
+        <thead><tr><th>अ.क्र.</th><th>नाव</th><th>भोगवटादाराचे नाव</th><th>एकूण मागणी</th><th>एकूण वसूल</th><th>बाकी</th><th>दिनांक</th><th>कृती</th></tr></thead>
+        <tbody id="n10-list-tbl"><tr><td colspan="8" style="text-align:center;color:#9E9E9E;padding:14px">नोंदी नाहीत</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -904,7 +931,7 @@ try{
 <!-- BIRTH -->
 <div class="pg" id="pg-birth">
 <div class="card">
-  <div class="card-title">👶 जन्म नोंदणी प्रमाणपत्र <button class="btn btn-gn btn-sm" onclick="certPick('birth')">📥 Excel Import</button><button class="btn btn-out btn-sm" onclick="certTemplateDownload('birth')">📄 नमुना Excel</button><input type="file" id="cert-excel-inp" accept=".xlsx,.xls" style="display:none" onchange="if(this.files[0])importCertFromExcel(this.files[0],window._certKind);this.value='';"></div>
+  <div class="card-title">👶 जन्म नोंदणी प्रमाणपत्र <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;border:1.5px dashed #2e7d32;background:#f1f8f2;border-radius:8px;padding:4px 8px;margin:2px 6px"><span style="font-size:11px;font-weight:700;color:#1b5e20">📂 Excel आयात</span><button class="btn btn-gn btn-sm" onclick="certPick('birth')">📥 Excel Import</button><button class="btn btn-out btn-sm" onclick="certTemplateDownload('birth')">📄 नमुना Excel</button></span><input type="file" id="cert-excel-inp" accept=".xlsx,.xls" style="display:none" onchange="if(this.files[0])importCertFromExcel(this.files[0],window._certKind);this.value='';"></div>
   <div class="tabs">
     <div class="tab active" onclick="switchTab(this,'birth-form');birthTabGuard()">📝 नवीन</div>
     <div class="tab" onclick="switchTab(this,'birth-pre')">👁️ दाखला</div>
@@ -933,7 +960,7 @@ try{
 <!-- DEATH -->
 <div class="pg" id="pg-death">
 <div class="card">
-  <div class="card-title">🕊️ मृत्यू नोंदणी प्रमाणपत्र <button class="btn btn-gn btn-sm" onclick="certPick('death')">📥 Excel Import</button><button class="btn btn-out btn-sm" onclick="certTemplateDownload('death')">📄 नमुना Excel</button></div>
+  <div class="card-title">🕊️ मृत्यू नोंदणी प्रमाणपत्र <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;border:1.5px dashed #2e7d32;background:#f1f8f2;border-radius:8px;padding:4px 8px;margin:2px 6px"><span style="font-size:11px;font-weight:700;color:#1b5e20">📂 Excel आयात</span><button class="btn btn-gn btn-sm" onclick="certPick('death')">📥 Excel Import</button><button class="btn btn-out btn-sm" onclick="certTemplateDownload('death')">📄 नमुना Excel</button></span></div>
   <div class="tabs">
     <div class="tab active" onclick="switchTab(this,'death-form');deathTabGuard()">📝 नवीन</div>
     <div class="tab" onclick="switchTab(this,'death-pre')">👁️ दाखला</div>
@@ -962,7 +989,7 @@ try{
 <!-- VIVAH -->
 <div class="pg" id="pg-vivah">
 <div class="card">
-  <div class="card-title">💍 विवाह नोंदणी प्रमाणपत्र (Form E) <button class="btn btn-gn btn-sm" onclick="certPick('vivah')">📥 Excel Import</button><button class="btn btn-out btn-sm" onclick="certTemplateDownload('vivah')">📄 नमुना Excel</button></div>
+  <div class="card-title">💍 विवाह नोंदणी प्रमाणपत्र (Form E) <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;border:1.5px dashed #2e7d32;background:#f1f8f2;border-radius:8px;padding:4px 8px;margin:2px 6px"><span style="font-size:11px;font-weight:700;color:#1b5e20">📂 Excel आयात</span><button class="btn btn-gn btn-sm" onclick="certPick('vivah')">📥 Excel Import</button><button class="btn btn-out btn-sm" onclick="certTemplateDownload('vivah')">📄 नमुना Excel</button></span></div>
   <div class="tabs">
     <div class="tab active" onclick="switchTab(this,'vivah-form');vivahTabGuard()">📝 नवीन</div>
     <div class="tab" onclick="switchTab(this,'vivah-pre')">👁️ दाखला</div>
@@ -991,7 +1018,7 @@ try{
 <!-- BPL -->
 <div class="pg" id="pg-bpl">
 <div class="card">
-  <div class="card-title">📋 BPL — दारिद्र्य रेषेखालील दाखला <button class="btn btn-gn btn-sm" onclick="certPick('bpl')">📥 Excel Import</button><button class="btn btn-out btn-sm" onclick="certTemplateDownload('bpl')">📄 नमुना Excel</button></div>
+  <div class="card-title">📋 BPL — दारिद्र्य रेषेखालील दाखला <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;border:1.5px dashed #2e7d32;background:#f1f8f2;border-radius:8px;padding:4px 8px;margin:2px 6px"><span style="font-size:11px;font-weight:700;color:#1b5e20">📂 Excel आयात</span><button class="btn btn-gn btn-sm" onclick="certPick('bpl')">📥 Excel Import</button><button class="btn btn-out btn-sm" onclick="certTemplateDownload('bpl')">📄 नमुना Excel</button></span></div>
   <div class="tabs">
     <div class="tab active" onclick="switchTab(this,'bpl-form');bplTabGuard()">📝 नवीन</div>
     <div class="tab" onclick="switchTab(this,'bpl-pre')">👁️ दाखला</div>
@@ -2193,9 +2220,10 @@ function showPg(id){
   document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
   var pg=document.getElementById('pg-'+id);
   if(pg)pg.classList.add('active');
-  var nb=document.querySelector('.nb[data-p="'+(id==='n8mob'?'n8':id)+'"]');
+  var nb=document.querySelector('.nb[data-p="'+((id==='n8mob'||id==='n8pani')?'n8':id)+'"]');
   if(nb)nb.classList.add('active');
   if(id==='n8mob')n8mobRender();
+  if(id==='n8pani')n8paniRender();
   // load lists when switching
   if(id==='n8-list-pg')loadN8List();
   if(id==='n9')loadN9List();
@@ -2502,6 +2530,36 @@ function fbTest(){
 }
 // ── 📱 नमुना ८ — मोबाईल नंबर जोडा (Pending / Complete) ──
 var _n8mobWhich='pending';
+// ── 💧 नमुना ८: पाणीपट्टी प्रकार एकाच पानावर बदला ──
+var _n8paniPend={};
+function n8paniOpen(){_n8paniPend={};showPg('n8pani');}
+function n8paniOpts(v){return [['none','वापर नाही — ₹०'],['normal','सामान्य — ₹'+getPaniAmount('normal')],['special-res','विशेष घरगुती — ₹'+getPaniAmount('special-res')],['special-nonres','विशेष बिगर घरगुती — ₹'+getPaniAmount('special-nonres')]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>';}).join('');}
+function n8paniCount(){var n=Object.keys(_n8paniPend).length,e=document.getElementById('n8pani-cnt');if(e)e.textContent=n?('✏️ '+n+' बदल जतन करायचे आहेत'):'';}
+function n8paniRender(){
+  var data=loadData('n8'),f=gv('n8pani-type'),q=(gv('n8pani-search')||'').toLowerCase();
+  var recs=Object.keys(data).map(function(k){var r=data[k];return r?{key:k,ano:r.ano!=null?r.ano:k,pno:r.pno||'',owner:r.owner||'',occ:r.occ||'स्वतः',cur:n8PaniKey(r)}:null;}).filter(Boolean)
+    .sort(function(a,b){return (Number(a.ano)||0)-(Number(b.ano)||0);});
+  var list=recs.filter(function(r){var v=_n8paniPend[r.key]||r.cur;return (!f||v===f)&&(!q||(String(r.ano)+' '+r.pno+' '+r.owner+' '+r.occ).toLowerCase().indexOf(q)>=0);});
+  var tb=document.getElementById('n8pani-body');if(!tb)return;
+  if(!list.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#9E9E9E;padding:16px">'+(recs.length?'शोधाशी जुळणारी नोंद नाही':'नमुना ८ च्या नोंदी नाहीत')+'</td></tr>';n8paniCount();return;}
+  tb.innerHTML=list.map(function(r){var v=_n8paniPend[r.key]||r.cur;
+    return '<tr><td><b>'+n8mobEsc(r.ano)+'</b></td><td>'+n8mobEsc(r.pno)+'</td><td>'+n8mobEsc(r.owner)+'</td><td>'+n8mobEsc(r.occ)+'</td><td><select class="n8pani-sel" data-key="'+n8mobEsc(r.key)+'" data-old="'+r.cur+'" onchange="n8paniChg(this)" style="width:100%;padding:6px 8px;border:1.5px solid #ccd;border-radius:6px;font-size:14px;box-sizing:border-box'+(_n8paniPend[r.key]?';background:#fff8e1':'')+'">'+n8paniOpts(v)+'</select></td></tr>';}).join('');
+  n8paniCount();
+}
+function n8paniChg(el){var k=el.getAttribute('data-key'),old=el.getAttribute('data-old');if(el.value===old){delete _n8paniPend[k];el.style.background='';}else{_n8paniPend[k]=el.value;el.style.background='#fff8e1';}n8paniCount();}
+function n8paniSave(){
+  var data=loadData('n8'),n=0,anos=[];
+  Object.keys(_n8paniPend).forEach(function(k){
+    var rec=data[k],nv=_n8paniPend[k];if(!rec||n8PaniKey(rec)===nv)return;
+    var t=rec.totals||(rec.totals={}),oldP=t.pani||0,newP=getPaniAmount(nv);
+    rec.pani=nv;t.pani=newP;t.total=(t.total||0)-oldP+newP;n++;anos.push(rec.ano!=null?rec.ano:k);
+  });
+  if(n){saveAllData('n8',data);anos.forEach(function(a){try{syncN9FromN8(a);}catch(e){}});try{renderDashPaniTypes();}catch(e){}}
+  _n8paniPend={};
+  var m=document.getElementById('n8pani-msg');if(m)m.innerHTML=n?'<span style="color:#2e7d32">✅ '+n+' नोंदींचा पाणीपट्टी प्रकार बदलला — नमुना ८ व नमुना ९ अद्ययावत</span>':'<span style="color:#777">काही बदल नाही</span>';
+  if(n)showToast('✅ '+n+' नोंदी अद्ययावत झाल्या');
+  n8paniRender();
+}
 function n8mobOpen(){showPg('n8mob');n8mobRender();}
 function n8mobTab(w){
   _n8mobWhich=w;
@@ -2512,21 +2570,21 @@ function n8mobNorm(v){var d=toEnDigits(String(v==null?'':v)).replace(/\D/g,'');i
 function n8mobEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function n8mobRender(){
   var data=loadData('n8'),keys=Object.keys(data);
-  var recs=keys.map(function(k){var r=data[k];return {key:k,ano:r.ano,pno:r.pno||'',owner:r.owner||'',wa:n8mobNorm(r.wa)};})
+  var recs=keys.map(function(k){var r=data[k];return {key:k,ano:r.ano,pno:r.pno||'',owner:r.owner||'',occ:r.occ||'',wa:n8mobNorm(r.wa)};})
     .sort(function(a,b){return (Number(a.ano)||0)-(Number(b.ano)||0);});
   var pend=recs.filter(function(r){return !r.wa;}),comp=recs.filter(function(r){return !!r.wa;});
   var c1=document.getElementById('n8mob-cnt-pending'),c2=document.getElementById('n8mob-cnt-complete');
   if(c1)c1.textContent=pend.length;if(c2)c2.textContent=comp.length;
   var list=_n8mobWhich==='pending'?pend:comp;
   var q=(gv('n8mob-search')||'').trim().toLowerCase();
-  if(q)list=list.filter(function(r){return (String(r.ano)+' '+r.pno+' '+r.owner).toLowerCase().indexOf(q)>=0;});
+  if(q)list=list.filter(function(r){return (String(r.ano)+' '+r.pno+' '+r.owner+' '+r.occ).toLowerCase().indexOf(q)>=0;});
   var tb=document.getElementById('n8mob-body');if(!tb)return;
   if(!list.length){
-    tb.innerHTML='<tr><td colspan="4" style="text-align:center;color:#9E9E9E;padding:16px">'+(q?'शोधाशी जुळणारी नोंद नाही':(_n8mobWhich==='pending'?'🎉 सर्वांचे मोबाईल नंबर भरले आहेत':'अजून कोणाचा नंबर भरलेला नाही'))+'</td></tr>';
+    tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#9E9E9E;padding:16px">'+(q?'शोधाशी जुळणारी नोंद नाही':(_n8mobWhich==='pending'?'🎉 सर्वांचे मोबाईल नंबर भरले आहेत':'अजून कोणाचा नंबर भरलेला नाही'))+'</td></tr>';
     return;
   }
   tb.innerHTML=list.map(function(r){
-    return '<tr><td><b>'+n8mobEsc(r.ano)+'</b></td><td>'+n8mobEsc(r.pno)+'</td><td>'+n8mobEsc(r.owner)+'</td>'+
+    return '<tr><td><b>'+n8mobEsc(r.ano)+'</b></td><td>'+n8mobEsc(r.pno)+'</td><td>'+n8mobEsc(r.owner)+'</td><td>'+(n8mobEsc(r.occ)||'<span style="color:#9E9E9E">—</span>')+'</td>'+
       '<td><input class="n8mob-in" data-key="'+n8mobEsc(r.key)+'" data-old="'+n8mobEsc(r.wa)+'" value="'+n8mobEsc(r.wa)+'" inputmode="numeric" maxlength="13" placeholder="10 अंकी मोबाईल नंबर" '+
       'oninput="this.value=toEnDigits(this.value).replace(/[^0-9+ ]/g,\'\');this.classList.remove(\'n8mob-bad\')" style="width:100%;padding:6px 8px;border:1.5px solid #ccd;border-radius:6px;font-size:14px;box-sizing:border-box"></td></tr>';
   }).join('');
@@ -5102,13 +5160,21 @@ function hideN9kWaList(){var el=document.getElementById('n9k-wa-list');if(el)el.
 
 // पावती वाटप केल्यावर "पोहोच" म्हणून हातानेच सही घेण्यासाठी — साधी यादी (अ.क्र./मिळकत क्र./नाव/रक्कम/सही),
 // A4 Portrait, प्रत्येक ओळीची उंची जरा जास्त ठेवली आहे जेणेकरून सही करायला पुरेशी जागा राहील.
+// अ.क्र. निवड: दोन्ही रिकामे = सर्व; एकच भरले = फक्त तो अ.क्र.; दोन्ही भरले = पासून ते पर्यंत (दोन्ही धरून)
+function n9kRecs(data){
+  var a=gv('n9k-filter-ano'),b=gv('n9k-filter-ano2');
+  if(!a&&!b)return Object.values(data).sort(function(x,y){return x.ano-y.ano;});
+  if(!a||!b){var one=a||b;return [getN9(one)].filter(function(r){return r&&!n9IsConcession(r.ano);});}
+  var lo=parseInt(a,10),hi=parseInt(b,10);if(isNaN(lo)||isNaN(hi)){showToast('⚠️ अ.क्र. अंकांत लिहा');return [];}
+  if(lo>hi){var t=lo;lo=hi;hi=t;}
+  return Object.values(data).filter(function(r){var n=parseInt(r.ano,10);return !isNaN(n)&&n>=lo&&n<=hi&&!n9IsConcession(r.ano);}).sort(function(x,y){return x.ano-y.ano;});
+}
 function printN9kAckList(){
   hideN9kWaList();
   var filterAno=gv('n9k-filter-ano');
   var data=n9Visible(loadData('n9'));
   var recs;
-  if(filterAno){recs=[getN9(filterAno)].filter(function(r){return r&&!n9IsConcession(r.ano);});}
-  else{recs=Object.values(data).sort(function(a,b){return a.ano-b.ano;});}
+  recs=n9kRecs(data);
   if(!recs.length){showToast('⚠️ नोंदी नाहीत');return;}
   recs=n9MergedList(recs);
   var g=gp_val,gpNm=g('s-gp',''),tal=g('s-tal',''),dist=g('s-dist',''),yr=g('s-yr','');
@@ -5158,8 +5224,7 @@ function genN9kPrint(){
   var filterAno=gv('n9k-filter-ano');
   var data=n9Visible(loadData('n9'));
   var recs;
-  if(filterAno){recs=[getN9(filterAno)].filter(function(r){return r&&!n9IsConcession(r.ano);});}
-  else{recs=Object.values(data).sort(function(a,b){return a.ano-b.ano;});}
+  recs=n9kRecs(data);
   if(!recs.length){showToast('⚠️ नोंदी नाहीत');return;}
   makeN9kHtml(recs,true); // प्रत्यक्ष Print — पावती क्रमांक इथून पुढे सरकतो
 }
@@ -5248,12 +5313,12 @@ function makeN9kHtml(recs,commit){
     // राहत असल्याने पानाबाहेर सांडतही नाही.
     return '<div class="n9k-receipt-box" style="border:1px solid #333;padding:14px 18px;width:48%;height:100%;font-size:12px;display:inline-flex;flex-direction:column;justify-content:space-between;vertical-align:top;box-sizing:border-box;line-height:1.4">'+
     '<div style="display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #333;padding-bottom:6px">'+
-    '<div style="width:104px;flex-shrink:0;text-align:center">'+(qrGh?'<img src="'+qrGh+'" style="width:100px;height:100px;object-fit:contain">':'<div style="width:100px;height:100px"></div>')+'<div style="font-size:8px;line-height:1.25;color:#333">घरपट्टी भरण्यासाठी वरील QR कोड स्कॅन करा</div></div>'+
+    '<div style="width:150px;flex-shrink:0;text-align:center">'+(qrGh?'<img src="'+qrGh+'" style="width:100px;height:100px;object-fit:contain">':'<div style="width:100px;height:100px"></div>')+'<div style="font-size:11px;font-weight:700;line-height:1.3;color:#000;margin-top:2px;white-space:nowrap">घरपट्टी भरण्यासाठी<br>वरील QR कोड स्कॅन करा</div></div>'+
     '<div style="text-align:center;flex:1">'+
     '<b style="font-size:16px">ग्रामपंचायत '+gpNm+'</b><br>'+
     '<b style="font-size:12px">नमुना ९(क)[नियम ३२(५)पहा]<br>कराची मागणी पावती</b><br>'+
     '<span style="font-size:11px">आर्थिक वर्ष- '+yr+'</span></div>'+
-    '<div style="width:104px;flex-shrink:0;text-align:center">'+(qrPa?'<img src="'+qrPa+'" style="width:100px;height:100px;object-fit:contain">':'<div style="width:100px;height:100px"></div>')+'<div style="font-size:8px;line-height:1.25;color:#333">पाणीपट्टी भरण्यासाठी वरील QR कोड स्कॅन करा</div></div>'+
+    '<div style="width:150px;flex-shrink:0;text-align:center">'+(qrPa?'<img src="'+qrPa+'" style="width:100px;height:100px;object-fit:contain">':'<div style="width:100px;height:100px"></div>')+'<div style="font-size:11px;font-weight:700;line-height:1.3;color:#000;margin-top:2px;white-space:nowrap">पाणीपट्टी भरण्यासाठी<br>वरील QR कोड स्कॅन करा</div></div>'+
     '</div>'+
     '<div>'+
     '<div style="text-align:right;font-size:11px;margin-bottom:5px">पुस्तक क्र.:- '+bk+'&nbsp;&nbsp;&nbsp;पावती क्र.:- '+localNo+'</div>'+
@@ -5398,10 +5463,17 @@ function renderN9kWhatsAppList(){
   var data=n9Visible(loadData('n9'));
   var recs=n9MergedList(Object.values(data).sort(function(a,b){return a.ano-b.ano;}));
   var tb=document.getElementById('n9k-wa-list-tbl');
-  if(!recs.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:14px;color:#9E9E9E">नमुना ९ नोंदी नाहीत</td></tr>';return;}
+  if(!recs.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:14px;color:#9E9E9E">नमुना ९ नोंदी नाहीत</td></tr>';return;}
   tb.innerHTML=recs.map(function(r){
     var n8d=getN8(r.ano)||{};
+    var mobNo=(n8d&&n8d.wa)||'';   // नमुना ८ मध्ये सेव्ह केलेला मोबाईल / WhatsApp नंबर
+    if(!mobNo&&r._grp){ r._grp.forEach(function(m){ var d8=getN8(m.ano); if(!mobNo&&d8&&d8.wa)mobNo=d8.wa; }); }   // एकाच मालकाच्या कोणत्याही मिळकतीवर नंबर असेल तो दाखवतो
+    mobNo=String(mobNo).replace(/[<>&"]/g,'');
+    var occNm=(n8d&&n8d.occ)||'';   // नमुना ८ मधील भोगवट धारकाचे नाव
+    if(!occNm&&r._grp){ r._grp.forEach(function(m){ var d8=getN8(m.ano); if(!occNm&&d8&&d8.occ)occNm=d8.occ; }); }
+    occNm=String(occNm).replace(/[<>&"]/g,'');
     var curr=r.curr||{},prev=r.prev||{};
+    
     var tot=['gh','ar','dv','pa','pd','fine'].reduce(function(s,k){return s+(curr[k]||0)+(prev[k]||0);},0);
     var sentAt=r.n9kWaSentAt?
       (fmtMr(r.n9kWaSentAt)+' — '+new Date(r.n9kWaSentAt).toLocaleTimeString('mr-IN',{hour:'2-digit',minute:'2-digit'})):
@@ -5410,6 +5482,8 @@ function renderN9kWhatsAppList(){
     '<td style="padding:6px;border:1px solid #ddd;text-align:center">'+r.ano+'</td>'+
     '<td style="padding:6px;border:1px solid #ddd;text-align:center">'+(r._grp?(r.pno||'—'):(n8d.pno||'—'))+'</td>'+
     '<td style="padding:6px;border:1px solid #ddd">'+(r.owner||'')+'</td>'+
+    '<td style="padding:6px;border:1px solid #ddd">'+(occNm||'<span style="color:#9E9E9E">—</span>')+'</td>'+
+    '<td style="padding:6px;border:1px solid #ddd;text-align:center;white-space:nowrap">'+(mobNo||'<span style="color:#9E9E9E">—</span>')+'</td>'+
     '<td style="padding:6px;border:1px solid #ddd;text-align:center">₹'+tot+'</td>'+
     '<td style="padding:6px;border:1px solid #ddd;text-align:center"><button class="btn btn-sm btn-sf" onclick="shareN9kWhatsApp('+(r.anoFirst||r.ano)+')">📱 पाठवा</button></td>'+
     '<td style="padding:6px;border:1px solid #ddd;text-align:center;font-size:11px">'+sentAt+'</td>'+
@@ -5492,6 +5566,11 @@ function n10AggregateRecs(list){   // जोडलेल्या पावत�
     a.vasul.sut+=((x.vasul||{}).sut)||0;a.vasul.tot+=((x.vasul||{}).tot)||0;a.maghni.tot+=(x.maghni&&x.maghni.tot)||0;a.baki+=x.baki||0;
   });
   return a;
+}
+// यादीसाठी भोगवटादाराचे नाव: नमुना ८ मधील "भोगवट धारकाचे नाव"; ते नसेल तर पावतीवरील कर देणाऱ्याचे नाव
+function n10OccName(r){
+  var a=parseInt(String(r&&r.ano||'').split(',')[0]),d8=a?getN8(a):null;
+  return String((d8&&d8.occ)||(r&&r.payer)||'').replace(/[<>&"]/g,'');
 }
 function n10CollapseGroups(recs){   // यादी/Download मध्ये जोडलेली पावती एकाच ओळीत
   var out=[],by={};
@@ -5762,9 +5841,10 @@ function loadN10List(){
     });
   recs=n10CollapseGroups(recs);
   var tb=document.getElementById('n10-list-tbl');
-  if(!recs.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:#9E9E9E;padding:14px">नोंदी नाहीत</td></tr>';return;}
+  if(!recs.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#9E9E9E;padding:14px">नोंदी नाहीत</td></tr>';return;}
   tb.innerHTML=recs.map(function(r){
     return '<tr><td>'+r.ano+' <span style="color:#999;font-size:10px">(पु.'+(r.bk||'')+'/प.'+(r.rcpt||'')+')</span></td><td>'+r.owner+'</td>'+
+    '<td>'+n10OccName(r)+'</td>'+
     '<td>₹'+(r.maghni?r.maghni.tot:0)+'</td>'+
     '<td>₹'+(r.vasul?r.vasul.tot:0)+'</td>'+
     '<td>₹'+(r.baki||0)+'</td>'+
@@ -5795,7 +5875,7 @@ function downloadN10List(){
   recs=n10CollapseGroups(recs);
   if(!recs.length){showToast('⚠️ Download करण्यासाठी नोंदी नाहीत');return;}
   gpBusyShow('⬇️ यादी CSV तयार होत आहे…');
-  var headers=['अ.क्र.','पुस्तक क्र.','पावती क्र.','मालमत्ता धारकाचे नाव','कर देणाऱ्याचे नाव','मिळकत नंबर','एकूण मागणी','एकूण वसूल','बाकी','दिनांक'];
+  var headers=['अ.क्र.','पुस्तक क्र.','पावती क्र.','मालमत्ता धारकाचे नाव','भोगवटादाराचे नाव','कर देणाऱ्याचे नाव','मिळकत नंबर','एकूण मागणी','एकूण वसूल','बाकी','दिनांक'];
   // CSV मध्ये स्वल्पविराम/कोट्स/नवीन-ओळ असलेली value सुरक्षित करण्यासाठी
   function csvCell(v){
     v=(v===undefined||v===null)?'':String(v);
@@ -5805,7 +5885,7 @@ function downloadN10List(){
   var lines=[headers.map(csvCell).join(',')];
   recs.forEach(function(r){
     lines.push([
-      r.ano,r.bk||'',r.rcpt||'',r.owner||'',r.payer||'',r.pno||'',
+      r.ano,r.bk||'',r.rcpt||'',r.owner||'',n10OccName(r),r.payer||'',r.pno||'',
       r.maghni?r.maghni.tot:0,r.vasul?r.vasul.tot:0,r.baki||0,fmtMr(r.date)
     ].map(csvCell).join(','));
   });
@@ -5842,6 +5922,7 @@ function downloadN10ListPDF(){
     '<td class="c">'+r.ano+'</td>'+
     '<td class="c">'+(r.bk||'')+' / '+(r.rcpt||'')+'</td>'+
     '<td>'+(r.owner||'')+'</td>'+
+    '<td>'+n10OccName(r)+'</td>'+
     '<td>'+(r.payer||'')+'</td>'+
     '<td class="c">'+(r.pno||'')+'</td>'+
     '<td class="r">'+m+'</td>'+
@@ -5861,16 +5942,17 @@ function downloadN10ListPDF(){
   '<th style="width:5%">अ.क्र.</th>'+
   '<th style="width:6%">पावती अ.क्र.</th>'+
   '<th style="width:10%">पु./पा. क्र.</th>'+
-  '<th style="width:22%">मालमत्ता धारकाचे नाव</th>'+
-  '<th style="width:15%">कर देणाऱ्याचे नाव</th>'+
-  '<th style="width:8%">मिळकत नं.</th>'+
-  '<th style="width:10%">एकूण मागणी</th>'+
-  '<th style="width:10%">एकूण वसूल</th>'+
-  '<th style="width:9%">बाकी</th>'+
-  '<th style="width:10%">दिनांक</th>'+
+  '<th style="width:17%">मालमत्ता धारकाचे नाव</th>'+
+  '<th style="width:12%">भोगवटादाराचे नाव</th>'+
+  '<th style="width:12%">कर देणाऱ्याचे नाव</th>'+
+  '<th style="width:7%">मिळकत नं.</th>'+
+  '<th style="width:9%">एकूण मागणी</th>'+
+  '<th style="width:9%">एकूण वसूल</th>'+
+  '<th style="width:8%">बाकी</th>'+
+  '<th style="width:9%">दिनांक</th>'+
   '</tr></thead>'+
   '<tbody>'+rowsHtml+
-  '<tr class="tot"><td colspan="6" class="c">एकूण</td>'+
+  '<tr class="tot"><td colspan="7" class="c">एकूण</td>'+
   '<td class="r">'+totM+'</td><td class="r">'+totV+'</td><td class="r">'+totB+'</td><td></td></tr>'+
   '</tbody></table>'+
   '</div>';
@@ -7041,6 +7123,38 @@ function renderDashDueTax(){
   }
 }
 var _dashDueAll=false;
+// ── 🔝 थकबाकी मिळकती: संपूर्ण यादी PDF / Excel (फक्त ५ नव्हे, सर्व) ──
+function dashDueList(){var all=[];try{all=computePerPropertyDue()||[];}catch(e){}if(!all.length){showToast('🎉 कुठलीही थकबाकी शिल्लक नाही');}return all;}
+function dashDueTitle(){var g=gp_val;return ['ग्रामपंचायत : '+g('s-gp',''),'थकबाकी असलेल्या मिळकतींची यादी (जास्त थकबाकी प्रथम)','तालुका : '+g('s-tal','')+'    जिल्हा : '+g('s-dist','')+'    आर्थिक वर्ष : '+g('s-yr','')];}
+function dashDueExcel(){
+  var all=dashDueList();if(!all.length)return;
+  try{
+    var t=dashDueTitle(),rows=t.map(function(x){return [x];});rows.push([]);
+    rows.push(['अ.क्र.','मिळकत क्रमांक','मालमत्ता धारकाचे नाव','मागील थकबाकी (₹)','चालू थकबाकी (₹)','एकूण थकबाकी (₹)']);
+    var sp=0,sc=0,st=0;
+    all.forEach(function(r,i){sp+=(+r.duePrev||0);sc+=(+r.dueCurr||0);st+=(+r.due||0);rows.push([i+1,r.ano,r.owner,Math.round(r.duePrev||0),Math.round(r.dueCurr||0),Math.round(r.due||0)]);});
+    rows.push(['','','एकूण',Math.round(sp),Math.round(sc),Math.round(st)]);
+    var ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:8},{wch:14},{wch:36},{wch:18},{wch:18},{wch:18}];
+    ws['!merges']=t.map(function(x,i){return {s:{r:i,c:0},e:{r:i,c:5}};});
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'थकबाकी');
+    var arr=XLSX.write(wb,{bookType:'xlsx',type:'array'}),blob=new Blob([arr],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a'),d=new Date();
+    a.href=url;a.download='Thakbaki_Yadi_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.xlsx';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    showToast('✅ Excel फाईल Download झाली!');
+  }catch(e){showToast('⚠️ Excel तयार करताना अडचण: '+(e&&e.message?e.message:e));}
+}
+function dashDuePdf(){
+  var all=dashDueList();if(!all.length)return;
+  var t=dashDueTitle(),m=function(v){return '₹'+Math.round(v||0).toLocaleString('en-IN');},th='border:1px solid #000;padding:6px 8px;background:#e8f0fb;font-size:13px;font-weight:700;color:#000',td='border:1px solid #000;padding:5px 8px;font-size:13px;font-weight:600;color:#000';
+  var sp=0,sc=0,st=0;
+  var body=all.map(function(r,i){sp+=(+r.duePrev||0);sc+=(+r.dueCurr||0);st+=(+r.due||0);return '<tr><td style="'+td+';text-align:center">'+(i+1)+'</td><td style="'+td+';text-align:center">'+dashEsc(String(r.ano))+'</td><td style="'+td+'">'+dashEsc(r.owner)+'</td><td style="'+td+';text-align:right">'+m(r.duePrev)+'</td><td style="'+td+';text-align:right">'+m(r.dueCurr)+'</td><td style="'+td+';text-align:right">'+m(r.due)+'</td></tr>';}).join('');
+  var html='<div style="font-family:Mangal,Arial;color:#000">'+
+    '<style>thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}</style>'+
+    '<table style="width:100%;border-collapse:collapse"><thead style="display:table-header-group"><tr><th colspan="6" style="border:none;padding:0 0 8px;text-align:center;background:#fff;color:#000"><b style="font-size:18px">'+dashEsc(t[0])+'</b><br><b style="font-size:15px">'+dashEsc(t[1])+'</b><br><span style="font-size:13px;font-weight:600">'+dashEsc(t[2])+'</span></th></tr><tr><th style="'+th+'">अ.क्र.</th><th style="'+th+'">मिळकत क्र.</th><th style="'+th+'">मालमत्ता धारकाचे नाव</th><th style="'+th+'">मागील थकबाकी</th><th style="'+th+'">चालू थकबाकी</th><th style="'+th+'">एकूण थकबाकी</th></tr></thead><tbody>'+body+
+    '<tr><td style="'+td+'" colspan="3"><b>एकूण ('+all.length+' मिळकती)</b></td><td style="'+td+';text-align:right"><b>'+m(sp)+'</b></td><td style="'+td+';text-align:right"><b>'+m(sc)+'</b></td><td style="'+td+';text-align:right"><b>'+m(st)+'</b></td></tr></tbody></table></div>';
+  var el=document.getElementById('dash-due-pdf');if(!el){el=document.createElement('div');el.id='dash-due-pdf';el.style.display='none';document.body.appendChild(el);}
+  el.innerHTML=html;printDiv('dash-due-pdf',false,false,{fileName:'थकबाकी यादी'});
+}
 function dashToggleDueAll(){_dashDueAll=!_dashDueAll;renderDashTopDue();}
 function renderDashTopDue(){
   var box=document.getElementById('dash-top-due');
@@ -8512,6 +8626,7 @@ function regPublish(){
   if(!o.s||!o.d||!o.t||!o.v)return regMsg('⚠️ आधी राज्य, जिल्हा, तालुका व गाव निवडा',1);
   if(!vc)return regMsg('⚠️ हे गाव शासकीय (LGD) यादीत नाही — नोंदणीसाठी यादीतील गाव निवडा',1);
   if(!o.p||!o.k)return regMsg('⚠️ आधी वर Firebase Project ID व API key भरून Masters जतन करा',1);
+  if(!gpVilGuard(o,vc,false,false,function(t){regMsg(t,1);}))return;
   var DOCS='projects/'+REG_P+'/databases/(default)/documents',S=function(s){return {stringValue:String(s==null?'':s)};};
   var body={writes:[
     {update:{name:DOCS+'/claims/'+vc,fields:{code:S(code)}}},
@@ -8560,6 +8675,24 @@ function gpStatsBuild(){
   try{var w=gpStatsWeb();if(w)j.web=w;}catch(e){}
   return j;
 }
+// ── 🛡️ चुकीचे गाव निवडून डेटा जाऊ नये म्हणून खात्री ──
+function gpVilGuard(o,vc,claimed,silent,say){
+  var n=function(x){return String(x==null?'':x).replace(/ग्रामपंचायत|तालुका|जिल्हा|[\s\.\-–—,()]/g,'').toLowerCase();};
+  var last='',ok=!!claimed;try{last=localStorage.getItem('GP_stats_vc')||'';if(localStorage.getItem('GP_vil_ok_'+vc)==='1')ok=true;}catch(e){}
+  var changed=!!(last&&last!==vc);
+  if(ok&&!changed)return true;
+  var bad=[];[['जिल्हा',gp_val('s-dist',''),o.d],['तालुका',gp_val('s-tal',''),o.t]].forEach(function(x){if(n(x[1])&&n(x[2])&&n(x[1])!==n(x[2]))bad.push(x[0]+': तुम्ही लिहिले "'+x[1]+'" — निवडले "'+x[2]+'"');});
+  var gpn=gp_val('s-gp','');
+  if(silent){say('⚠️ गाव अजून पक्के केलेले नाही — Masters मध्ये "आत्ता पाठवा" दाबून गाव तपासा व खात्री करा');return false;}
+  var t='📍 पाठवण्यापूर्वी खात्री करा — हीच तुमची ग्रामपंचायत आहे का?\n\nराज्य: '+o.s+'\nजिल्हा: '+o.d+'\nतालुका: '+o.t+'\nग्रामपंचायत (मुख्य गाव): '+o.v+'\nLGD कोड: '+vc+
+    (gpn?'\n\nMasters मधील ग्रामपंचायत नाव: '+gpn:'')+
+    (bad.length?'\n\n⚠️ नावे जुळत नाहीत:\n'+bad.join('\n'):'')+
+    (changed?'\n\n⚠️ आधी दुसरे गाव (कोड '+last+') निवडून डेटा पाठवला होता — तो डेटा तिथेच राहील; तो अ‍ॅडमिनशिवाय काढता येत नाही.':'')+
+    '\n\nचुकीचे गाव निवडल्यास डेटा दुसऱ्या ग्रामपंचायतीच्या नावाने जाईल व खऱ्या ग्रामपंचायतीला दिसणार नाही. बरोबर असेल तरच "OK" दाबा.';
+  if(!window.confirm(t)){say('❌ रद्द केले — बरोबर गाव निवडून पुन्हा प्रयत्न करा');return false;}
+  try{localStorage.setItem('GP_vil_ok_'+vc,'1');}catch(e){}
+  return true;
+}
 function gpStatsMsg(t,bad,silent){if(silent)return;var el=document.getElementById('stats-msg');if(el){el.style.color=bad?'#c62828':'#1a5c2a';el.textContent=t;}}
 function gpStatsPublish(silent){
   var o=appRegObj(),vc=dirStatsCode(),code=String(gv('s-reg-code')||'').trim()||REG_DEFAULT_CODE;
@@ -8567,13 +8700,14 @@ function gpStatsPublish(silent){
   var DOCS='projects/'+REG_P+'/databases/(default)/documents',S=function(x){return {stringValue:String(x==null?'':x)};};
   var j=JSON.stringify(gpStatsBuild()),jh=String(j.length)+':'+j.split('').reduce(function(h,c){return (h*31+c.charCodeAt(0))|0;},7);
   var claimed=false;try{claimed=localStorage.getItem('GP_stats_claim_'+vc)==='1';}catch(e){}
+  if(!gpVilGuard(o,vc,claimed,silent,function(t){gpStatsMsg(t,1,false);}))return Promise.resolve(false);
   var stW={update:{name:DOCS+'/stats/'+vc,fields:{s:S(o.s),d:S(o.d),t:S(o.t),v:S(o.v),j:S(j),upd:S(new Date().toISOString())}}};
   var body={writes:claimed?[stW]:[{update:{name:DOCS+'/claims/'+vc,fields:{code:S(code)}}},stW]}; // पहिल्यांदाच दोन; नंतर फक्त १ लिहिणे (मोफत कोटा वाचवण्यासाठी)
   gpStatsMsg('⏳ आकडेवारी पाठवत आहे…',0,silent);
   return fetch('https://firestore.googleapis.com/v1/'+DOCS+':commit?key='+REG_K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
    .then(function(r){return r.json().catch(function(){return {};}).then(function(jj){return {ok:r.ok,st:r.status,j:jj};});})
    .then(function(x){
-     if(x.ok){try{localStorage.setItem('GP_stats_last',String(Date.now()));localStorage.setItem('GP_stats_claim_'+vc,'1');localStorage.setItem('GP_stats_hash',jh);}catch(e){}gpStatsMsg('✅ आकडेवारी पाठवली ('+fmtMr(today())+') — फक्त संख्या व रकमा गेल्या; नावे/नोंदी नाही',0,silent);return true;}
+     if(x.ok){try{localStorage.setItem('GP_stats_last',String(Date.now()));localStorage.setItem('GP_stats_claim_'+vc,'1');localStorage.setItem('GP_stats_vc',vc);localStorage.setItem('GP_stats_hash',jh);}catch(e){}gpStatsMsg('✅ आकडेवारी पाठवली ('+fmtMr(today())+') — फक्त संख्या व रकमा गेल्या; नावे/नोंदी नाही',0,silent);return true;}
      try{localStorage.removeItem('GP_stats_claim_'+vc);}catch(e){}
      if(x.st===403){gpStatsMsg('❌ नाकारले — केंद्रीय Rules मध्ये stats चा नियम जोडलेला नाही (अ‍ॅडमिनने जोडावा)',1,silent);return false;}
      gpStatsMsg('❌ पाठवता आली नाही ('+x.st+')',1,silent);return false;
@@ -10004,7 +10138,7 @@ function wbRemoveLogo(){
 
 // ── योजना / नोटीस / FAQ — जोडता/काढता येणाऱ्या याद्या ──
 var WB_LIST_FIELDS={
-  charter:[['service','सेवा / दाखल्याचे नाव'],['days','कालावधी (उदा. ७ दिवस)'],['officer','संबंधित अधिकारी'],['conds','अटी / आवश्यक कागदपत्रे']],
+  charter:[['service','सेवा / दाखल्याचे नाव'],['days','कालावधी (उदा. ७ दिवस)'],['fee','शुल्क (₹) — उदा. २०'],['officer','संबंधित अधिकारी'],['conds','अटी / आवश्यक कागदपत्रे']],
   schemes:[['title','योजनेचे नाव'],['desc','तपशील'],['eligibility','पात्रता'],['docs','आवश्यक कागदपत्रे'],['contact','संपर्क'],['link','Online अर्ज लिंक (ऐच्छिक)']],
   notices:[['title','शीर्षक'],['date','दिनांक'],['text','मजकूर'],['type','प्रकार','select',['सामान्य सूचना','मीटिंग नोटीस (ग्रामसभा/बैठक)']]]
 };
@@ -11062,17 +11196,23 @@ function wbCharterHtml(d){
   var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
   var L=(d.charter||[]).filter(function(r){return r&&(r.service||'').trim();});
   var th='border:1px solid #d6dde8;padding:9px 11px;text-align:left;background:#e8f0fb;color:#003f7f',td='border:1px solid #d6dde8;padding:9px 11px;vertical-align:top';
-  var body=L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15.5px"><thead><tr><th style="'+th+'">अ.क्र.</th><th style="'+th+'">सेवा / दाखला</th><th style="'+th+'">कालावधी</th><th style="'+th+'">संबंधित अधिकारी</th><th style="'+th+'">अटी / आवश्यक कागदपत्रे</th></tr></thead><tbody>'
-    +L.map(function(r,i){return '<tr><td style="'+td+'">'+(i+1)+'</td><td style="'+td+';font-weight:bold">'+esc(r.service)+'</td><td style="'+td+'">'+esc(r.days)+'</td><td style="'+td+'">'+esc(r.officer)+'</td><td style="'+td+'">'+esc(r.conds)+'</td></tr>';}).join('')
+  var body=L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15.5px"><thead><tr><th style="'+th+'">अ.क्र.</th><th style="'+th+'">सेवा / दाखला</th><th style="'+th+'">कालावधी</th><th style="'+th+'">शुल्क (₹)</th><th style="'+th+'">संबंधित अधिकारी</th><th style="'+th+'">अटी / आवश्यक कागदपत्रे</th></tr></thead><tbody>'
+    +L.map(function(r,i){return '<tr><td style="'+td+'">'+(i+1)+'</td><td style="'+td+';font-weight:bold">'+esc(r.service)+'</td><td style="'+td+'">'+esc(r.days)+'</td><td style="'+td+';white-space:nowrap">'+(String(r.fee||'').trim()?(/^[0-9]+(\.[0-9]+)?$/.test(String(r.fee).trim())?'₹ '+esc(String(r.fee).trim()):esc(r.fee)):'—')+'</td><td style="'+td+'">'+esc(r.officer)+'</td><td style="'+td+'">'+esc(r.conds)+'</td></tr>';}).join('')
     +'</tbody></table></div>'
     :'<p style="color:#777;font-style:italic;margin:6px 0">माहिती लवकरच उपलब्ध होईल.</p>';
   return '<div class="section"><h2>📜 नागरिकांची सनद</h2>'
    +'<p style="font-size:15.5px;line-height:1.7;margin:4px 0 12px">ग्रामपंचायत नागरिकांना कोणत्या सेवा, किती दिवसांत आणि कोणत्या अटींवर देणार आहे, याची अधिकृत हमी व माहिती.</p>'+body+'</div>';
 }
+
+function wbCharterFeeOf(name){ // दाखल्याचे ठरलेले शुल्क (Masters मधील शुल्क रकान्यांवरून; रिकामे = ₹२०)
+  var map={'जन्म दाखला':'birth','मृत्यू दाखला':'death','विवाह नोंदणी दाखला':'vivah','नमुना ८ उतारा':'n8','येणे बाकी नाही (ना-थकबाकी) दाखला':'nodue','दारिद्र्य रेषेखालील (BPL) दाखला':'bpl','निराधार दाखला':'niradhar'},k=map[String(name||'').trim()];
+  if(!k)return '';for(var i=0;i<DK_TYPES.length;i++){if(DK_TYPES[i].k===k){var v=gp_val('s-dfee-'+i,'');return (v===''||isNaN(+v))?'20':String(+v);}}return '';}
 function wbCharterDefaults(){
   var d=loadWebsiteData();if(!d.charter)d.charter=[];
   var have={};d.charter.forEach(function(r){have[(r.service||'').trim()]=1;});
-  ['जन्म दाखला','मृत्यू दाखला','विवाह नोंदणी दाखला','रहिवासी दाखला','नमुना ८ उतारा','येणे बाकी नाही (ना-थकबाकी) दाखला','दारिद्र्य रेषेखालील (BPL) दाखला','निराधार दाखला','स्वयंघोषणापत्र'].forEach(function(n){if(!have[n])d.charter.push({service:n});});
+  ['जन्म दाखला','मृत्यू दाखला','विवाह नोंदणी दाखला','नमुना ८ उतारा','येणे बाकी नाही (ना-थकबाकी) दाखला','दारिद्र्य रेषेखालील (BPL) दाखला','निराधार दाखला'].forEach(function(n){if(!have[n])d.charter.push({service:n});});
+  d.charter=d.charter.filter(function(r){var n=String((r&&r.service)||'').trim();return !((n==='रहिवासी दाखला'||n==='स्वयंघोषणापत्र')&&!String(r.days||'').trim()&&!String(r.fee||'').trim()&&!String(r.officer||'').trim()&&!String(r.conds||'').trim());}); // आधी आपोआप जोडलेल्या, न भरलेल्या या दोन ओळी काढतो
+  d.charter.forEach(function(r){if(!String(r.fee||'').trim()){var f=wbCharterFeeOf(r.service);if(f)r.fee=f;}}); // शुल्क रिकामे असलेल्या ओळींत Masters मधील शुल्क भरतो
   saveWebsiteData(d);wbRenderList('charter',d.charter);
 }
 function wbProjectsHtml(list){
