@@ -5186,20 +5186,25 @@ function printN9kAckList(){
   '</div>'+
   '<table style="width:100%;border-collapse:collapse;font-size:12px">'+
   '<thead style="display:table-header-group"><tr style="background:#e8e8e8">'+
-  '<th style="border:1px solid #333;padding:8px;width:8%">अ.क्र.</th>'+
-  '<th style="border:1px solid #333;padding:8px;width:14%">मिळकत क्रमांक</th>'+
-  '<th style="border:1px solid #333;padding:8px;width:34%">नाव</th>'+
-  '<th style="border:1px solid #333;padding:8px;width:14%">रक्कम</th>'+
-  '<th style="border:1px solid #333;padding:8px;width:30%">सही (पोहोच)</th>'+
+  '<th style="border:1px solid #333;padding:8px;width:7%">अ.क्र.</th>'+
+  '<th style="border:1px solid #333;padding:8px;width:11%">मिळकत क्रमांक</th>'+
+  '<th style="border:1px solid #333;padding:8px;width:25%">नाव</th>'+
+  '<th style="border:1px solid #333;padding:8px;width:20%">भोगवटादाराचे नाव</th>'+
+  '<th style="border:1px solid #333;padding:8px;width:10%">रक्कम</th>'+
+  '<th style="border:1px solid #333;padding:8px;width:27%">सही (पोहोच)</th>'+
   '</tr></thead><tbody>'+
   recs.map(function(r){
     var n8d=getN8(r.ano)||{};
     var curr=r.curr||{},prev=r.prev||{};
     var tot=['gh','ar','dv','pa','pd','fine'].reduce(function(s,k){return s+(curr[k]||0)+(prev[k]||0);},0);
+    var occNm=(n8d&&n8d.occ)||'';   // नमुना ८ मधील भोगवट धारकाचे नाव (एकत्रित मिळकतींपैकी पहिले भरलेले)
+    if(!occNm&&r._grp){ r._grp.forEach(function(m){ var d8=getN8(m.ano); if(!occNm&&d8&&d8.occ)occNm=d8.occ; }); }
+    occNm=String(occNm).replace(/[<>&"]/g,'');
     return '<tr style="height:12mm;page-break-inside:avoid;break-inside:avoid-page">'+
     '<td style="border:1px solid #333;padding:6px;text-align:center">'+r.ano+'</td>'+
     '<td style="border:1px solid #333;padding:6px;text-align:center">'+(r._grp?(r.pno||'—'):(n8d.pno||'—'))+'</td>'+
     '<td style="border:1px solid #333;padding:6px">'+(r.owner||'')+'</td>'+
+    '<td style="border:1px solid #333;padding:6px">'+occNm+'</td>'+
     '<td style="border:1px solid #333;padding:6px;text-align:center">₹'+tot+'</td>'+
     '<td style="border:1px solid #333;padding:6px"></td>'+
     '</tr>';
