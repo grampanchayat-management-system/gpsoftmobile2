@@ -126,6 +126,7 @@
     var A = printArea(p), m = A.m;
     var css = '@page{size:' + (p.pageSize || 'A4') + (p.landscape ? ' landscape' : '') + ';margin:' + m.top + 'in ' + m.right + 'in ' + m.bottom + 'in ' + m.left + 'in;' +
       (p.showPageNum ? '@top-right{content:"पृष्ठ क्र. " counter(page) " / " counter(pages);font-size:8px;font-family:Arial,sans-serif;color:#333;padding-right:3mm}' : '') + '}';
+    css += '[id$="-qr-box"]{width:auto!important}[id$="-qr-box"] img{border:none!important;outline:none!important;width:155px!important;height:155px!important;image-rendering:auto}'; /*GP_QR_NB*/
     var cfg = JSON.stringify({ W: A.W, H: A.H, fit: !!p.fitOnePage, mz: p.maxZoom || 2.2, fill: !!p.fillPage, a4: (p.pageSize || 'A4') === 'A4', css: css });
     return '<script>(function(){var C=' + cfg + ';var FILL=' + JSON.stringify(REGFILL_SRC) + ';window.__gpReady=false;' +
       'function run(){try{' +
@@ -142,7 +143,7 @@
         'if(C.fit){var el=document.querySelector(".doc")||document.querySelector(".cert-box");' +
           'if(el){document.body.style.width=C.W+"px";var lim=C.H*0.93,lo=0.5,hi=C.mz;el.style.minHeight="0px";el.style.height="auto";el.style.overflow="visible";' +
             'for(var t=0;t<14;t++){var mid=(lo+hi)/2;el.style.zoom=mid;var h=el.getBoundingClientRect().height;if(h<=lim)lo=mid;else hi=mid;}' +
-            'el.style.zoom=lo;var bh=Math.floor((C.H*0.95)/lo)+"px";el.style.minHeight=bh;el.style.height=bh;el.style.overflow="hidden";el.style.pageBreakInside="avoid";el.style.breakInside="avoid";' +
+            'lo=lo*0.92;el.style.zoom=lo;var bh=Math.floor((C.H*0.95)/lo)+"px";el.style.minHeight=bh;el.style.height=bh;el.style.overflow="hidden";el.style.pageBreakInside="avoid";el.style.breakInside="avoid";' +
             'document.body.style.width=C.W+"px";}}' +
       '}catch(e){}window.__gpReady=true;}' +
       'if(document.readyState==="complete")setTimeout(run,50);else window.addEventListener("load",function(){setTimeout(run,50);});' +
